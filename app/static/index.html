@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SecureBank demo</title>
+<meta name="claude:search" content="Interactive demo screens for SecureBank, a practice banking app with fake money. Includes a landing page, sign in, account dashboard with transfers, and an admin view. Warm beige and oxblood editorial style.">
+<style>
+:root{--bg:#e4e0d1;--ink:#1b1613;--mute:#645f55;--line:#c6c0ae;--sur:#f1eee2;--acc:#7b3237;--dark:#2e1816;--cream:#efe6d8;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 'Helvetica Neue',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid var(--line)}
+nav b{margin-right:auto;font-size:21px;font-weight:700;letter-spacing:-.02em}
+a{color:inherit;text-decoration:none}nav a{padding:8px 12px}nav a[aria-current]{box-shadow:inset 0 -2px var(--acc)}
+.btn{display:inline-block;font:700 15px 'Helvetica Neue',Helvetica,Arial,sans-serif;padding:12px 20px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+.ghost{background:transparent;color:var(--acc)}
+main{max-width:1120px;margin:auto;padding:32px 24px}
+h1{font-size:clamp(40px,6.5vw,76px);line-height:1.04;letter-spacing:-.03em;font-weight:700;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;letter-spacing:-.01em;font-weight:700;margin-bottom:12px}
+p{color:var(--mute)}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px;align-items:center;min-height:72vh}
+.hero p{max-width:40ch;margin:24px 0;font-size:19px}
+.stage{height:440px;display:grid;place-items:center;perspective:900px;overflow:hidden}
+#key{width:240px;height:240px;border-radius:48px;background:#9aa58c;box-shadow:12px 12px 0 #b98a55,24px 32px 40px #0003;display:grid;place-items:center;font-size:120px;color:#6f7a62}
+canvas{max-height:100%;max-width:100%;display:none}
+.about{background:var(--dark);color:var(--cream)}.about p{color:#c4b4ab}
+.about .big{font-size:clamp(26px,3.8vw,44px);line-height:1.2;letter-spacing:-.02em;text-wrap:balance;color:var(--cream);max-width:24ch;margin-bottom:48px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px}
+.cols>div{border-top:1px solid var(--line);padding-top:16px}
+form{display:grid;gap:12px;max-width:360px}
+label{display:grid;gap:4px;font-size:14px}
+input,select{font:inherit;padding:10px;border:1px solid var(--line);background:var(--sur);color:var(--ink)}
+.bal{font-weight:700;letter-spacing:-.02em;font-size:clamp(44px,8vw,72px);line-height:1.1;margin:4px 0 24px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:14px;color:var(--mute);font-weight:700}
+td.n,th.n{text-align:right}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+[role=status]{min-height:24px;color:var(--acc)}
+section[hidden]{display:none}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border:0;padding:14px}
+nav b{display:flex;align-items:center;gap:10px;margin-right:12px;padding:5px 18px 5px 5px;background:linear-gradient(90deg,#dedacb,#cfcaba)}
+nav b i{font-style:normal;width:34px;height:34px;display:grid;place-items:center;background:var(--ink);color:#fff;border-radius:6px}
+nav .sp{margin-right:auto}nav .btn{padding:10px 18px}nav .btn[aria-current]{box-shadow:none}
+.white{background:#fff;color:var(--ink);border-color:#fff}.btn{transition:transform .2s}.btn:hover{transform:translateY(-2px)}
+.top{position:relative;overflow:hidden;text-align:center;padding:36px 20px 0}
+.wires{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#cfcabb;stroke-width:1.6}
+.wires .p{stroke:#b98a55;stroke-width:2;stroke-dasharray:60 2000;animation:run 9s linear infinite}@keyframes run{from{stroke-dashoffset:60}to{stroke-dashoffset:-1600}}
+.top>*:not(.wires){position:relative}.top h1 span{display:inline-block;animation:up 1s cubic-bezier(.2,.8,.2,1) both}.top h1 em{font-style:normal;color:#8f8279}@keyframes up{from{transform:translateY(60%)}}
+.top>p{margin:16px auto 22px;max-width:38ch;font-size:19px}
+.trio{display:grid;grid-template-columns:1fr minmax(280px,420px) 1fr;gap:20px;align-items:end;max-width:1400px;margin:auto;text-align:left}
+.info{font-size:25px;line-height:1.2;letter-spacing:-.02em;color:var(--ink);padding-bottom:32px}.info span{color:#6d675d}
+.stage{height:500px;display:block;position:relative;transition:transform .3s}
+.stage>*{position:absolute;bottom:0;left:0;width:100%;height:100%;object-fit:contain;object-position:bottom;filter:url(#ck)}.stage>svg{filter:none}.stage [hidden]{display:none}
+.cards{display:grid;gap:12px;padding-bottom:24px;perspective:900px}
+.card{background:#351b1b;color:#f3ebe3;padding:18px;box-shadow:0 16px 30px #280f0a38;display:flex;justify-content:space-between;align-items:center;gap:12px;transition:transform .2s}
+.card small{display:block;color:#c4b4ab}.card strong{display:block;font-size:30px}.ring{width:72px;height:72px;flex:none;border-radius:50%;background:conic-gradient(#efe6d8 70%,#8d8784 0);-webkit-mask:radial-gradient(transparent 55%,#000 56%);mask:radial-gradient(transparent 55%,#000 56%)}
+.pill{display:inline-block;background:var(--cream);color:var(--ink);padding:6px 12px;font-weight:700;font-size:14px;margin-bottom:28px}
+.about main{text-align:center}.about .big{margin:0 auto 56px}
+.bronze{height:180px;border-radius:16px 16px 0 0;background:linear-gradient(100deg,#6a4a37,#3a211c,#3d241e,#8d7458,#d8c7a4,#9c8463,#b9a583)}
+.trio{perspective:900px;max-width:1100px}.trio>.card{margin-bottom:64px}.stage{height:440px}
+@media(max-width:900px){.trio>.card{margin-bottom:0}.trio{padding-bottom:20px}.trio{grid-template-columns:1fr}.stage{order:-1;height:420px}}
+@media(prefers-reduced-motion:reduce){.wires .p,.top h1 span{animation:none}}
+
+.panel{background:var(--sur);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:24px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;align-items:start}
+.auth{max-width:440px;margin:24px auto;box-shadow:12px 12px 0 #b98a55}.auth form{max-width:none}
+input,select{border-radius:8px;width:100%}.btn{border-radius:8px}.btn:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid #b98a55;outline-offset:2px}
+.bank{background:radial-gradient(circle at 92% 8%,#b98a5566 0 70px,#b98a5522 71px 140px,transparent 141px),linear-gradient(120deg,var(--dark),var(--acc));color:var(--cream);border-radius:22px;padding:28px;margin-bottom:24px;box-shadow:0 20px 40px #280f0a40;cursor:pointer;border:0;text-align:left;width:100%;font:inherit}
+.bank .bal{margin:18px 0 0}.bank[aria-pressed=true]{outline:3px solid #b98a55}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;background:#dedacb;color:var(--ink)}.in{color:#3f6b45;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}.stats .panel{margin:0;padding:16px}.stats strong{display:block;font-size:32px}
+.sm{padding:6px 12px;font-size:13px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;z-index:20;max-width:90vw}#toast:empty{display:none}
+[hidden]{display:none!important}
+</style></head><body>
+<nav><b><i>✻</i>securebank.</b><a href="#home">Home</a><a href="#dashboard" data-role="customer" hidden>Accounts</a><a href="#staff" data-role="employee" hidden>Staff</a><a href="#admin" data-role="admin" hidden>Admin</a><span class="sp"></span><a href="#login" id="auth" class="btn">Log in</a><a href="#signup" id="join" class="btn white">Sign up</a></nav>
+<svg width="0" height="0" style="position:absolute"><filter id="ck" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 1.8 -3.6 1.8 0 1.36"/></filter></svg>
+
+<section id="home">
+<div class="top">
+<svg class="wires" viewBox="0 0 1432 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 262H140V444H296M1432 262H1290V444H1136M0 318H280V860M1432 318H1152V860M0 556H114V510H1300V564H1432"/><path class="p" d="M0 500H86V452H1136"/><path class="p" d="M0 556H114V510H1300V564H1432" style="animation-delay:-4s"/></svg>
+<h1><span>Smarter <em>Secure</em></span><br><span style="animation-delay:.1s">Banking</span></h1>
+<p>A demo bank with fake money</p>
+<a class="btn" href="#signup">Open an account</a> <a class="btn white" href="#login">Log in</a>
+<div class="trio">
+<div class="card"><div><small>Total expenses</small><strong>$678.23</strong></div><div class="ring"></div></div>
+<div class="stage" id="stage">
+<svg id="art" viewBox="0 0 400 440" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Illustrated hand holding a sage security device"><path d="M150 330Q190 350 262 320L345 440H185Z" fill="#8a5540"/><path d="M172 385L297 366L355 440H185Z" fill="#1f4745"/><path d="M105 190Q85 300 165 345Q230 370 272 325Q305 290 300 190Z" fill="#8a5540"/><rect x="104" y="62" width="208" height="232" rx="46" fill="#b98a55"/><rect x="94" y="52" width="208" height="232" rx="46" fill="#9aa58c"/><g fill="#687358" transform="translate(198 162)"><path id="p" d="M0-6C-14-22-12-40 0-40S14-22 0-6Z"/><use href="#p" transform="rotate(72)"/><use href="#p" transform="rotate(144)"/><use href="#p" transform="rotate(216)"/><use href="#p" transform="rotate(288)"/></g><g fill="#9a624a"><rect x="268" y="130" width="62" height="36" rx="18"/><rect x="264" y="172" width="70" height="36" rx="18"/><rect x="262" y="214" width="66" height="36" rx="18"/><rect x="260" y="256" width="54" height="34" rx="17"/><path d="M112 335Q62 290 68 205Q72 172 94 176Q116 180 112 215Q114 262 160 288Q185 320 150 345Z"/></g></svg>
+<img id="still" hidden alt="Hand holding a security device" src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261201_070316_b451f241-844e-4014-9990-8d306472fdfd.png&w=900&q=90">
+<video id="vid" hidden muted playsinline preload="auto" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261201_070502_bacae70d-69f5-465a-a251-724e51cef5d2.mp4"></video>
+</div>
+<div class="card"><div><small>Total income</small><strong>$15,000.00</strong></div><div class="ring"></div></div>
+</div></div>
+<div class="about"><main>
+<p class="big">First who you are, then what’s yours</p>
+<div class="cols">
+<div><h2>Sign in</h2><p>Password or Google</p></div>
+<div><h2>Permissions</h2><p>Customer, employee, admin</p></div>
+<div><h2>Machine access</h2><p>Revocable API keys</p></div>
+</div></main><div class="bronze"></div></div>
+</section>
+
+
+<section id="login" hidden><main><div class="panel auth"><h2 id="ltitle">Log in</h2>
+<form id="lf"><label id="uw">Username<input name="username" minlength="3" maxlength="50" pattern="[a-zA-Z0-9_]+"></label>
+<label>Email<input name="email" type="email" required autocomplete="email"></label>
+<label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+<button class="btn" id="lbtn">Log in</button><a class="btn ghost" href="/auth/google/login">Continue with Google</a></form>
+<p id="swap"></p></div></main></section>
+<section id="dashboard" hidden><main><h2 id="hello"></h2><div id="cards" class="split"></div>
+<div class="split" id="acct"><div class="panel"><h2>Send money</h2><form id="tf">
+<label>To account number<input name="to" required></label><label>Amount (USD)<input name="amt" type="number" min="0.01" step="0.01" required></label>
+<button class="btn">Send money</button></form></div>
+<div class="panel"><h2>Transactions</h2><div class="scroll" id="tx"></div></div></div></main></section>
+<section id="staff" hidden><main><div class="panel"><h2>Find a customer</h2><form id="sf"><label>Customer ID<input name="id" type="number" min="1" required></label><button class="btn">View customer</button></form><div id="found"></div></div>
+<div class="panel"><h2>Review transactions</h2><div class="scroll" id="review"></div></div></main></section>
+<section id="admin" hidden><main><div class="stats" id="stats"></div><div class="panel"><h2>Users</h2><div class="scroll" id="users"></div></div>
+<div class="panel"><h2>API keys</h2><form id="kf"><label>Key name<input name="name" required></label>
+<label>Permission<select name="scope"><option>accounts:read</option><option>transactions:summary</option></select></label><button class="btn">Create key</button></form>
+<p class="mono" id="newkey" style="overflow-wrap:anywhere;margin:12px 0"></p><div class="scroll" id="keys"></div></div></main></section>
+<div id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2});
+let me=null,csrf='',accounts=[],picked=null,timer;
+const toast=m=>{$('toast').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',4500)};
+async function api(path,method='GET',body){
+  const h={};if(body)h['Content-Type']='application/json';if(method!=='GET'&&csrf)h['X-CSRF-Token']=csrf;
+  const r=await fetch(path,{method,headers:h,body:body&&JSON.stringify(body)});
+  const d=r.status===204?null:await r.json().catch(()=>null);
+  if(!r.ok){
+    if(r.status===401&&me){me=null;csrf='';location.hash='login'}
+    const x=d?.detail;throw new Error(Array.isArray(x)?x.map(e=>e.loc.at(-1)+': '+e.msg).join('. '):x||`Request failed (${r.status})`)}
+  return d}
+const table=(heads,rows,empty)=>rows.length?`<table><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`:`<p>${empty}</p>`;
+const button=(act,id,label)=>`<button class="btn ghost sm" data-act="${act}" data-id="${id}">${label}</button>`;
+async function session(){try{me=await api('/users/me');csrf=(await api('/auth/csrf')).csrf_token}catch{me=null;csrf=''}}
+const home={customer:'dashboard',employee:'staff',admin:'admin'};
+async function route(){
+  let v=location.hash.slice(1)||'home';
+  const signup=v==='signup';if(signup)v='login';
+  if(!['home','login',...Object.values(home)].includes(v))v='home';
+  if(!['home','login'].includes(v)){if(!me)v='login';else if(home[me.role]!==v){v=home[me.role];history.replaceState(null,'','#'+v)}}
+  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==v);
+  document.querySelectorAll('nav [data-role]').forEach(a=>a.hidden=me?.role!==a.dataset.role);
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('auth').textContent=me?'Log out':'Log in';$('join').hidden=!!me;
+  $('uw').hidden=!signup;$('lf').username.required=signup;$('lf').dataset.signup=signup?'1':'';
+  $('ltitle').textContent=$('lbtn').textContent=signup?'Create account':'Log in';
+  $('swap').innerHTML=signup?'<br>Already registered? <a href="#login"><u>Log in</u></a>':'<br>New here? <a href="#signup"><u>Create an account</u></a>';
+  scrollTo(0,0);
+  try{if(me&&v==='dashboard')await dashboard();if(me&&v==='staff')await staff();if(me&&v==='admin')await admin()}catch(e){toast(e.message)}}
+async function dashboard(){
+  $('hello').textContent='Hello, '+me.username;accounts=await api('/accounts');
+  if(!accounts.some(a=>a.id===picked))picked=accounts[0]?.id;
+  $('acct').hidden=!accounts.length;
+  $('cards').innerHTML=accounts.map(a=>`<button class="bank" data-act="pick" data-id="${a.id}" aria-pressed="${a.id===picked}"><span class="mono">${esc(a.number)}</span> <span class="tag">${esc(a.status)}</span><div class="bal">${money(a.balance_cents)}</div></button>`).join('')||`<div class="panel"><h2>No account yet</h2><p>Ask an administrator to open one for customer ID ${me.id}.</p></div>`;
+  if(!picked)return;
+  const tx=await api(`/accounts/${picked}/transactions`);
+  $('tx').innerHTML=table(['Date','Direction','Amount'],tx.map(t=>[new Date(t.created_at).toLocaleDateString(),t.direction==='in'?'Received':'Sent',`<span class="${t.direction==='in'?'in':''}">${t.direction==='in'?'+':'−'}${money(t.amount_cents)}</span>`]),'No transactions yet. Your first transfer will show here.')}
+async function staff(){
+  const tx=await api('/staff/transactions');
+  $('review').innerHTML=table(['ID','From account','To account','Amount','Review'],tx.map(t=>[t.id,t.from,t.to,money(t.amount_cents),t.reviewed_by?'<span class="tag">Reviewed</span>':button('review',t.id,'Mark reviewed')]),'Nothing to review.')}
+async function admin(){
+  const [s,users,keys]=await Promise.all(['/admin/stats','/admin/users','/admin/api-keys'].map(p=>api(p)));
+  $('stats').innerHTML=Object.entries(s).map(([k,n])=>`<div class="panel">${k}<strong>${n}</strong></div>`).join('');
+  $('users').innerHTML=table(['ID','Email','Role','Status','Actions'],users.map(u=>[u.id,esc(u.email),`<span class="tag">${u.role}</span>`,u.is_active===false?'Disabled':'Active',u.role==='admin'?'':
+    (u.role==='customer'?button('open',u.id,'Open account')+' '+button('employee',u.id,'Make employee'):button('customer',u.id,'Make customer'))+' '+button(u.is_active===false?'enable':'disable',u.id,u.is_active===false?'Enable':'Disable')]),'No users.');
+  $('keys').innerHTML=table(['Name','Prefix','Permission','Status'],keys.map(k=>[esc(k.name),esc(k.prefix),esc(k.scopes.join(', ')),k.revoked_at?'Revoked':new Date(k.expires_at)<new Date()?'Expired':button('revoke',k.id,'Revoke')]),'No keys yet.')}
+const form=(id,fn)=>$(id).onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
+  try{await fn(Object.fromEntries(new FormData(f)),f)}catch(x){toast(x.message)}b.disabled=false};
+form('lf',async(d,f)=>{const {username,...login}=d;
+  if(f.dataset.signup)await api('/auth/register','POST',d);
+  await api('/auth/login','POST',login);await session();f.reset();location.hash=home[me.role]});
+form('tf',async(d,f)=>{const cents=Math.round(d.amt*100);
+  await api(`/accounts/${picked}/transfer`,'POST',{to_number:d.to.trim(),amount_cents:cents});
+  f.reset();toast('Sent '+money(cents));await dashboard()});
+form('sf',async d=>{$('found').innerHTML='';const c=await api('/staff/customers/'+d.id);
+  $('found').innerHTML=`<p><br>${esc(c.username)}, ${esc(c.email)}</p>`+table(['Account','Status'],c.accounts.map(a=>[esc(a.number),esc(a.status)]),'No accounts.')});
+form('kf',async(d,f)=>{const k=await api('/admin/api-keys','POST',{name:d.name,scopes:[d.scope]});
+  $('newkey').textContent='Copy now, shown once: '+k.api_key;f.reset();await admin()});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const {act,id}=b.dataset;b.disabled=true;
+  try{
+    if(act==='pick'){picked=+id;await dashboard()}
+    else if(act==='review'){await api(`/staff/transactions/${id}/review`,'POST');await staff()}
+    else{
+      if(act==='open'){const a=await api('/admin/accounts','POST',{owner_id:+id,opening_balance_cents:100000});toast(`Opened ${a.number} with $1,000.00`)}
+      else if(act==='revoke')await api('/admin/api-keys/'+id,'DELETE');
+      else await api('/admin/users/'+id,'PATCH',act==='enable'?{is_active:true}:act==='disable'?{is_active:false}:{role:act});
+      await admin()}
+  }catch(x){toast(x.message)}b.disabled=false});
+$('auth').onclick=async e=>{if(!me)return;e.preventDefault();
+  try{await api('/auth/logout','POST')}catch(x){return toast(x.message)}
+  me=null;csrf='';picked=null;$('newkey').textContent='';$('found').innerHTML='';location.hash='login';route()};
+onhashchange=route;session().then(route);
+// Hand: real still and clip where remote media is allowed, otherwise the drawing stays.
+const still=$('still'),vid=$('vid'),art=$('art');
+const showStill=()=>{if(vid.hidden){still.hidden=false;art.style.display='none'}};
+still.onload=showStill;if(still.complete&&still.naturalWidth)showStill();
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+vid.onloadeddata=()=>{if(!calm){vid.currentTime=vid.duration*.36;vid.hidden=false;still.hidden=true;art.style.display='none'}};
+if(!calm)onpointermove=e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
+ $('stage').style.transform=`translate(${x*16}px,${y*8}px) rotate(${x*2}deg)`;
+ document.querySelectorAll('.card').forEach(c=>c.style.transform=`rotateY(${x*18}deg) rotateX(${-y*12}deg)`);
+ if(vid.duration&&!vid.seeking)vid.currentTime=Math.min(vid.duration-.05,vid.duration*(x<0?(x+.5)*.72:.36+x*1.28))};
+</script></body></html>

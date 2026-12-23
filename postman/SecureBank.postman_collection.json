@@ -1,0 +1,1065 @@
+{
+ "info": {
+  "name": "SecureBank Security Tests",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "00 Setup",
+   "item": [
+    {
+     "name": "Log in as bobby",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/auth/login",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\": \"bobby@example.com\", \"password\": \"Secret123\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Find own account",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/accounts",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+         "pm.collectionVariables.set(\"bobby_account\", pm.response.json()[0].id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Log in as alice",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/auth/login",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\": \"alice@example.com\", \"password\": \"Secret123\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Find own account",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/accounts",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+         "pm.collectionVariables.set(\"alice_account\", pm.response.json()[0].id);"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "01 Wrong password",
+   "item": [
+    {
+     "name": "/auth/login wrong password",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/auth/login",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\": \"alice@example.com\", \"password\": \"Wrong12345\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 401\", () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "/jwt/auth/login wrong password",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/jwt/auth/login",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\": \"alice@example.com\", \"password\": \"Wrong12345\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 401\", () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "02 No credentials",
+   "item": [
+    {
+     "name": "GET /users/me",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/users/me",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 401\", () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET /accounts",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/accounts",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 401\", () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET /admin/users",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/admin/users",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 401\", () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "GET /jwt/me",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/jwt/me",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 401\", () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "03 Expired JWT",
+   "item": [
+    {
+     "name": "Control: valid token",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/jwt/me",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{jwt}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const C = require(\"crypto-js\");",
+         "const url = w => C.enc.Base64.stringify(w).replace(/=+$/, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");",
+         "const enc = o => url(C.enc.Utf8.parse(JSON.stringify(o)));",
+         "const body = enc({alg:\"HS256\",typ:\"JWT\"}) + \".\" + enc({sub:\"1\",role:\"customer\",type:\"access\",exp:Math.floor(Date.now()/1000)+(300)});",
+         "pm.variables.set(\"jwt\", body + \".\" + url(C.HmacSHA256(body, pm.environment.get(\"jwt_secret\"))));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    },
+    {
+     "name": "Expired token",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/jwt/me",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{jwt}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const C = require(\"crypto-js\");",
+         "const url = w => C.enc.Base64.stringify(w).replace(/=+$/, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");",
+         "const enc = o => url(C.enc.Utf8.parse(JSON.stringify(o)));",
+         "const body = enc({alg:\"HS256\",typ:\"JWT\"}) + \".\" + enc({sub:\"1\",role:\"customer\",type:\"access\",exp:Math.floor(Date.now()/1000)+(-60)});",
+         "pm.variables.set(\"jwt\", body + \".\" + url(C.HmacSHA256(body, pm.environment.get(\"jwt_secret\"))));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 401\", () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "04 Revoked refresh token",
+   "item": [
+    {
+     "name": "Log in as alice",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/jwt/auth/login",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\": \"alice@example.com\", \"password\": \"Secret123\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+         "const h = pm.response.headers.filter(x => x.key.toLowerCase() === \"set-cookie\").map(x => x.value).find(v => v.startsWith(\"refresh_token=\"));",
+         "pm.collectionVariables.set(\"old_refresh\", h.split(\";\")[0]);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Log out",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/jwt/auth/logout",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Replay token",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/jwt/auth/refresh",
+      "header": [
+       {
+        "key": "Cookie",
+        "value": "{{old_refresh}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 401\", () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "05 Customer on admin",
+   "item": [
+    {
+     "name": "Log in as alice",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/auth/login",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\": \"alice@example.com\", \"password\": \"Secret123\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /admin/users",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/admin/users",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 403\", () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /admin/stats",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/admin/stats",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 403\", () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /admin/api-keys",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/admin/api-keys",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 403\", () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "06 Another account (BOLA)",
+   "item": [
+    {
+     "name": "Log in as alice",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/auth/login",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\": \"alice@example.com\", \"password\": \"Secret123\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Get CSRF token",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/auth/csrf",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+         "pm.collectionVariables.set(\"csrf\", pm.response.json().csrf_token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Read it",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/accounts/{{bobby_account}}",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 403\", () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Read history",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/accounts/{{bobby_account}}/transactions",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 403\", () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Transfer from it",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/accounts/{{bobby_account}}/transfer",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"to_number\": \"SBTEST000001\", \"amount_cents\": 1}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 403\", () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "07 Invalid API key",
+   "item": [
+    {
+     "name": "Made-up key",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/external/v1/transactions/summary",
+      "header": [
+       {
+        "key": "X-API-Key",
+        "value": "sb_made_up"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 401\", () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "No key",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/external/v1/transactions/summary",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 401\", () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "08 Expired session",
+   "item": [
+    {
+     "name": "Log in as alice",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/auth/login",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\": \"alice@example.com\", \"password\": \"Secret123\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+         "const h = pm.response.headers.filter(x => x.key.toLowerCase() === \"set-cookie\").map(x => x.value).find(v => v.startsWith(\"session_id=\"));",
+         "pm.collectionVariables.set(\"old_session\", h.split(\";\")[0]);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Replay after idle timeout",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/users/me",
+      "header": [
+       {
+        "key": "Cookie",
+        "value": "{{old_session}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "setTimeout(() => {}, (Number(pm.environment.get(\"idle_ttl\")) + 2) * 1000);"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 401\", () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "09 Role modification",
+   "item": [
+    {
+     "name": "Log in as alice",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/auth/login",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\": \"alice@example.com\", \"password\": \"Secret123\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Get CSRF token",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/auth/csrf",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+         "pm.collectionVariables.set(\"csrf\", pm.response.json().csrf_token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Customer changes a role",
+     "request": {
+      "method": "PATCH",
+      "url": "{{base_url}}/admin/users/1",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"role\": \"employee\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 403\", () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Register asking for admin",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/auth/register",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\": \"m{{$timestamp}}@example.com\", \"username\": \"m{{$timestamp}}\", \"password\": \"Secret123\", \"role\": \"admin\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+         "pm.test(\"role is customer\", () => pm.expect(pm.response.json().role).to.eql(\"customer\"));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "10 CSRF",
+   "item": [
+    {
+     "name": "Log in as alice",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/auth/login",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\": \"alice@example.com\", \"password\": \"Secret123\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Get CSRF token",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/auth/csrf",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+         "pm.collectionVariables.set(\"csrf\", pm.response.json().csrf_token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "No token",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/accounts/{{alice_account}}/transfer",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"to_number\": \"SBTEST000002\", \"amount_cents\": 1}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 403\", () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Wrong token",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/accounts/{{alice_account}}/transfer",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "wrong"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"to_number\": \"SBTEST000002\", \"amount_cents\": 1}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 403\", () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Foreign origin",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/accounts/{{alice_account}}/transfer",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Origin",
+        "value": "https://evil.example"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"to_number\": \"SBTEST000002\", \"amount_cents\": 1}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 403\", () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Control: legitimate transfer",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/accounts/{{alice_account}}/transfer",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"to_number\": \"SBTEST000002\", \"amount_cents\": 1}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"status is 201\", () => pm.response.to.have.status(201));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

